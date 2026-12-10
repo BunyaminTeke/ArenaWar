@@ -6,6 +6,7 @@ public class PlayerMovements : MonoBehaviour
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float acceleration = 25f;
     [SerializeField] float deceleration = 30f;
+    [SerializeField] private float rotationSpeed = 720f;
     private Rigidbody rb;
     private Vector3 moveInput;
 
@@ -37,6 +38,9 @@ public class PlayerMovements : MonoBehaviour
     private bool sprintRequested;
     private bool isSprinting;
 
+    [Header("Camera Settings")]
+    [SerializeField] private Transform cameraTransform;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -49,7 +53,7 @@ public class PlayerMovements : MonoBehaviour
     void Update()
     {
         ReadInput();
-        Debug.Log(stamina);
+        Debug.DrawRay(transform.position, transform.forward * 3f, Color.blue);
     }
 
     void FixedUpdate()
@@ -58,6 +62,7 @@ public class PlayerMovements : MonoBehaviour
         HandleSprint();
         HandleStamina();
         HandleMovement();
+        HandleRotation();
         HandleJump();
     }
 
@@ -71,13 +76,28 @@ public class PlayerMovements : MonoBehaviour
         jumpRequested = false;
     }
 
+    private void HandleRotation()
+    {
+        if (moveInput == Vector3.zero)
+        {
+            rb.angularVelocity = Vector3.zero;
+            return;
+        }
+
+        Quaternion targetRotation = Quaternion.LookRotation(moveInput);
+
+        Quaternion rotation = Quaternion.RotateTowards(rb.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime);
+
+        rb.MoveRotation(rotation);
+
+    }
+
     private void ReadInput()
     {
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
 
-        moveInput = new Vector3(horizontal, 0f, vertical);
-        moveInput = Vector3.ClampMagnitude(moveInput, 1f);
+        moveInput = CalculateMoveDirection(horizontal, vertical);
 
         if (Input.GetKeyDown(KeyCode.Space))
             jumpRequested = true;
@@ -85,24 +105,36 @@ public class PlayerMovements : MonoBehaviour
         sprintRequested = Input.GetKey(KeyCode.LeftShift);
     }
 
+    private Vector3 CalculateMoveDirection(float horizontal, float vertical)
+    {
+        Vector3 cameraRight = cameraTransform.right;
+        Vector3 cameraForward = cameraTransform.forward;
+
+        cameraRight.y = 0f;
+        cameraForward.y = 0f;
+
+        cameraRight.Normalize();
+        cameraForward.Normalize();
+
+        Vector3 direction = cameraRight * horizontal
+                          + cameraForward * vertical;
+
+        return Vector3.ClampMagnitude(direction, 1f);
+    }
+
     private void HandleSprint()
     {
+
         if (isSprinting)
         {
-            if (stamina <= 0f ||
-                !sprintRequested ||
-                moveInput.sqrMagnitude <= 0f ||
-                !isGrounded)
+            if (stamina <= 0f || !sprintRequested || moveInput.sqrMagnitude <= 0 || !isGrounded)
             {
                 isSprinting = false;
             }
         }
         else
         {
-            if (sprintRequested &&
-                isGrounded &&
-                stamina >= minSprintStamina &&
-                moveInput.sqrMagnitude > 0f)
+            if (sprintRequested && stamina >= minSprintStamina && isGrounded && moveInput.sqrMagnitude >= 0)
             {
                 isSprinting = true;
             }
