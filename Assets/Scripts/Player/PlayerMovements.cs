@@ -1,4 +1,3 @@
-using UnityEditor.Overlays;
 using UnityEngine;
 
 public class PlayerMovements : MonoBehaviour
@@ -7,19 +6,25 @@ public class PlayerMovements : MonoBehaviour
     [SerializeField] float moveSpeed = 5f;
     [SerializeField] float acceleration = 25f;
     [SerializeField] float deceleration = 30f;
-
     private Rigidbody rb;
     private Vector3 moveInput;
+
+
+
+    [Header("Jump Settings")]
+    [SerializeField] private float jumpForce = 5f;
+
+    [Header("Ground Check Settings")]
+    [SerializeField] private Transform groundCheck;
+    [SerializeField] private float groundCheckRadius = 0.2f;
+    [SerializeField] private LayerMask groundLayer;
+
+    private bool isGrounded;
+    private bool jumpRequested;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-    }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
     }
 
     // Update is called once per frame
@@ -30,8 +35,21 @@ public class PlayerMovements : MonoBehaviour
 
     void FixedUpdate()
     {
+        CheckGround();
         HandleMovement();
+        HandleJump();
     }
+
+    private void HandleJump()
+    {
+        if (jumpRequested && isGrounded && rb.linearVelocity.y <= 0f)
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        }
+
+        jumpRequested = false;
+    }
+
     private void ReadInput()
     {
         float horizontal = Input.GetAxisRaw("Horizontal");
@@ -39,6 +57,9 @@ public class PlayerMovements : MonoBehaviour
 
         moveInput = new Vector3(horizontal, 0f, vertical);
         moveInput = Vector3.ClampMagnitude(moveInput, 1f);
+
+        if (Input.GetKeyDown(KeyCode.Space))
+            jumpRequested = true;
     }
 
     private void HandleMovement()
@@ -70,5 +91,10 @@ public class PlayerMovements : MonoBehaviour
                 rb.linearVelocity.y,
                 newVelocity.z
             );
+    }
+
+    private void CheckGround()
+    {
+        isGrounded = Physics.CheckSphere(groundCheck.position, groundCheckRadius, groundLayer);
     }
 }
