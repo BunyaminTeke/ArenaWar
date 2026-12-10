@@ -22,27 +22,48 @@ public class PlayerMovements : MonoBehaviour
     private bool isGrounded;
     private bool jumpRequested;
 
+
+    [Header("Sprint Settings")]
+    [SerializeField] private float sprintSpeed = 8;
+
+    [Header("Stamina Settings")]
+    [SerializeField] private float maxStamina = 100f;
+    [SerializeField] private float staminaDrainRate = 25f;
+    [SerializeField] private float staminaRecovery = 15f;
+    [SerializeField] private float minSprintStamina = 20f;
+    private float stamina;
+    private float currentSpeed;
+
+    private bool sprintRequested;
+    private bool isSprinting;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+
+        stamina = maxStamina;
+        currentSpeed = moveSpeed;
     }
 
     // Update is called once per frame
     void Update()
     {
         ReadInput();
+        Debug.Log(stamina);
     }
 
     void FixedUpdate()
     {
         CheckGround();
+        HandleSprint();
+        HandleStamina();
         HandleMovement();
         HandleJump();
     }
 
     private void HandleJump()
     {
-        if (jumpRequested && isGrounded && rb.linearVelocity.y <= 0f)
+        if (jumpRequested && isGrounded)
         {
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
         }
@@ -60,12 +81,63 @@ public class PlayerMovements : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Space))
             jumpRequested = true;
+
+        sprintRequested = Input.GetKey(KeyCode.LeftShift);
+    }
+
+    private void HandleSprint()
+    {
+        if (isSprinting)
+        {
+            if (stamina <= 0f ||
+                !sprintRequested ||
+                moveInput.sqrMagnitude <= 0f ||
+                !isGrounded)
+            {
+                isSprinting = false;
+            }
+        }
+        else
+        {
+            if (sprintRequested &&
+                isGrounded &&
+                stamina >= minSprintStamina &&
+                moveInput.sqrMagnitude > 0f)
+            {
+                isSprinting = true;
+            }
+        }
+
+        if (isSprinting)
+            currentSpeed = sprintSpeed;
+        else
+            currentSpeed = moveSpeed;
+    }
+
+    private void HandleStamina()
+    {
+
+        if (isSprinting)
+        {
+            stamina -= staminaDrainRate * Time.fixedDeltaTime;
+            if (stamina <= 0f)
+            {
+                isSprinting = false;
+                currentSpeed = moveSpeed;
+            }
+        }
+        else
+        {
+            stamina += staminaRecovery * Time.fixedDeltaTime;
+        }
+
+        stamina = Mathf.Clamp(stamina, 0f, maxStamina);
     }
 
     private void HandleMovement()
     {
 
-        Vector3 targetVelocity = moveInput * moveSpeed;
+        Vector3 targetVelocity = moveInput * currentSpeed;
 
         Vector3 horizontalVelocity = new Vector3(
                 rb.linearVelocity.x,
