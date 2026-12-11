@@ -1,0 +1,179 @@
+using UnityEngine;
+
+public class PlayerWeapon : MonoBehaviour
+{
+
+    [Header("Aim Settings")]
+    [SerializeField] private Transform cameraTransform;
+    [SerializeField] private float aimRange = 50f;
+    [SerializeField] private LayerMask aimLayer;
+
+    private Vector3 aimPoint;
+
+
+    [Header("Weapon Settings")]
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private float fireRange = 50f;
+    [SerializeField] private LayerMask hitLayer;
+
+    [Header("Weapon Rotation Settings")]
+    [SerializeField] private Transform weaponTransform;
+    [SerializeField] private float weaponRotationSpeed = 720f;
+
+    [Header("Fire Rate Settings")]
+    [SerializeField] private float fireRate = 5f;
+    private float fireTimer;
+
+
+    [Header("Ammo Settings")]
+    [SerializeField] private int magazineSize = 10;
+    [SerializeField] private int reserveAmmo = 50;
+    private int currentAmmo;
+
+
+    [Header("Reload Settings")]
+    [SerializeField] private float reloadDuration = 2f;
+    private float reloadTimer;
+    private bool isReloading;
+
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        
+    }
+
+    void Awake()
+    {
+        currentAmmo = magazineSize;
+    }
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+    void LateUpdate()
+    {
+        HandleAim();
+        HandleWeaponRotation();
+        HandleReload();
+        HandleFire();
+    }
+
+    private void HandleReload()
+    {
+        if (isReloading)
+        {
+            reloadTimer += Time.deltaTime;
+
+            if (reloadTimer >= reloadDuration)
+            {
+                CompleteReload();
+            }
+        }
+        else
+        {
+            bool reloadRequested = Input.GetKeyDown(KeyCode.R)
+                                   || currentAmmo <= 0;
+
+            if (reloadRequested &&
+                currentAmmo < magazineSize &&
+                reserveAmmo > 0)
+            {
+                StartReload();
+            }
+        }
+    }
+
+    private void StartReload()
+    {
+        isReloading = true;
+        reloadTimer = 0f;
+
+        Debug.Log("Reload başladı.");
+    }
+
+    private void CompleteReload()
+    {
+        int neededAmmo = magazineSize - currentAmmo;
+        int ammoToLoad = Mathf.Min(neededAmmo, reserveAmmo);
+
+        currentAmmo += ammoToLoad;
+        reserveAmmo -= ammoToLoad;
+
+        reloadTimer = 0f;
+        isReloading = false;
+
+        Debug.Log("Reload tamamlandı.");
+        Debug.Log("Şarjör: " + currentAmmo +
+                  " | Yedek: " + reserveAmmo);
+    }
+
+
+    private void HandleFire()
+    {
+        fireTimer = Mathf.Max(0f, fireTimer - Time.deltaTime);
+
+        if (Cursor.lockState == CursorLockMode.Locked && Input.GetMouseButton(0) && !isReloading)
+        {
+            if(fireTimer <= 0 && currentAmmo > 0)
+            {
+                currentAmmo --;
+                Debug.Log("Kalan Mermi: " + currentAmmo);
+                Fire();
+                fireTimer = 1f / fireRate;
+            }
+        }
+    }
+
+    private void HandleWeaponRotation()
+    {
+        Vector3 aimDirection = aimPoint - weaponTransform.position;
+
+        if (aimDirection == Vector3.zero)
+        {
+            return;
+        }
+
+        Quaternion weaponTargetRotation= Quaternion.LookRotation(aimDirection);
+
+        weaponTransform.rotation = Quaternion.RotateTowards(weaponTransform.rotation, weaponTargetRotation, weaponRotationSpeed * Time.deltaTime);
+    }
+
+    private void Fire()
+    {
+        Vector3 fireStartPoint = firePoint.position;
+        Vector3 fireDirection = aimPoint - fireStartPoint;
+
+        fireDirection.Normalize();
+
+        if (Physics.Raycast(fireStartPoint, fireDirection, out RaycastHit hit, fireRange, hitLayer))
+        {
+            Debug.Log(hit.collider.gameObject.name + "nesnesi vuruldu!!!");
+            Debug.DrawLine(fireStartPoint, hit.point, Color.red, 3f);
+        }
+        else
+        {
+            Debug.DrawRay(fireStartPoint, fireDirection * fireRange, Color.red, 3f);
+        }
+
+    }
+
+    private void HandleAim()
+    {
+        Vector3 rayCastStartPoint = cameraTransform.position;
+        Vector3 rayCastDirection = cameraTransform.forward;
+
+        if (Physics.Raycast(rayCastStartPoint, rayCastDirection,out RaycastHit hit , aimRange, aimLayer))
+        {
+            aimPoint = hit.point;
+        }
+        else
+        {
+            aimPoint = rayCastStartPoint + rayCastDirection * aimRange;
+        }
+
+
+        Debug.DrawLine(rayCastStartPoint, aimPoint, Color.green);
+    }
+}

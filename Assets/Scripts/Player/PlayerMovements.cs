@@ -41,6 +41,8 @@ public class PlayerMovements : MonoBehaviour
     [Header("Camera Settings")]
     [SerializeField] private Transform cameraTransform;
 
+    private bool isAiming;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
@@ -53,7 +55,7 @@ public class PlayerMovements : MonoBehaviour
     void Update()
     {
         ReadInput();
-        Debug.DrawRay(transform.position, transform.forward * 3f, Color.blue);
+
     }
 
     void FixedUpdate()
@@ -78,18 +80,33 @@ public class PlayerMovements : MonoBehaviour
 
     private void HandleRotation()
     {
-        if (moveInput == Vector3.zero)
+        Vector3 lookDirection;
+
+        if (isAiming)
+        {
+            lookDirection = cameraTransform.forward;
+            lookDirection.y = 0f;
+        }
+        else
+        {
+            lookDirection = moveInput;
+        }
+
+        if (lookDirection == Vector3.zero)
         {
             rb.angularVelocity = Vector3.zero;
             return;
         }
 
-        Quaternion targetRotation = Quaternion.LookRotation(moveInput);
+        Quaternion targetRotation = Quaternion.LookRotation(lookDirection);
 
-        Quaternion rotation = Quaternion.RotateTowards(rb.rotation, targetRotation, rotationSpeed * Time.fixedDeltaTime);
+        Quaternion newRotation = Quaternion.RotateTowards(
+            rb.rotation,
+            targetRotation,
+            rotationSpeed * Time.fixedDeltaTime
+        );
 
-        rb.MoveRotation(rotation);
-
+        rb.MoveRotation(newRotation);
     }
 
     private void ReadInput()
@@ -103,6 +120,9 @@ public class PlayerMovements : MonoBehaviour
             jumpRequested = true;
 
         sprintRequested = Input.GetKey(KeyCode.LeftShift);
+
+        isAiming = Input.GetMouseButton(1) &&
+           Cursor.lockState == CursorLockMode.Locked;
     }
 
     private Vector3 CalculateMoveDirection(float horizontal, float vertical)
@@ -127,14 +147,14 @@ public class PlayerMovements : MonoBehaviour
 
         if (isSprinting)
         {
-            if (stamina <= 0f || !sprintRequested || moveInput.sqrMagnitude <= 0 || !isGrounded)
+            if (stamina <= 0f || !sprintRequested || moveInput.sqrMagnitude <= 0 || !isGrounded || isAiming)
             {
                 isSprinting = false;
             }
         }
         else
         {
-            if (sprintRequested && stamina >= minSprintStamina && isGrounded && moveInput.sqrMagnitude >= 0)
+            if (sprintRequested && stamina >= minSprintStamina && isGrounded && moveInput.sqrMagnitude > 0 && !isAiming)
             {
                 isSprinting = true;
             }
