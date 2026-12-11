@@ -37,21 +37,14 @@ public class PlayerWeapon : MonoBehaviour
     private bool isReloading;
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [Header("Damage Settings")]
+    [SerializeField] private float damage = 20f;
 
     void Awake()
     {
         currentAmmo = magazineSize;
     }
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+   
     void LateUpdate()
     {
         HandleAim();
@@ -151,6 +144,14 @@ public class PlayerWeapon : MonoBehaviour
         {
             Debug.Log(hit.collider.gameObject.name + "nesnesi vuruldu!!!");
             Debug.DrawLine(fireStartPoint, hit.point, Color.red, 3f);
+
+            Health targetHealth = hit.collider.GetComponent<Health>();
+            
+            if(targetHealth != null)
+            {
+                targetHealth.TakeDamage(damage);
+            }
+
         }
         else
         {
