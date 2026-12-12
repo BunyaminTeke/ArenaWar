@@ -1,3 +1,4 @@
+using System.Transactions;
 using UnityEngine;
 
 public class CameraController : MonoBehaviour
@@ -5,9 +6,16 @@ public class CameraController : MonoBehaviour
 
     [Header("Follow Settings")]
     [SerializeField] private Transform player;
-    [SerializeField] private Vector3 offset = new Vector3(1.2f, 0.5f, -4f);
     [SerializeField] private float followSmoothness = 8f;
     [SerializeField] private float pivotHeight = 0.7f;
+    [SerializeField] private PlayerMovements playerMovements;
+
+
+    [Header("Aim Settings")]
+    [SerializeField] private Vector3 normalOffset = new Vector3(1.2f, 0.5f, -4f);
+    [SerializeField] private Vector3 aimOffset = new Vector3(0.8f, 0.5f, -2f);
+    [SerializeField] private float aimSmoothness = 8f;
+    private Vector3 currentOffset;
 
 
     [Header("Rotation Settings")]
@@ -21,6 +29,7 @@ public class CameraController : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        currentOffset = normalOffset;
     }
     void Update()
     {
@@ -31,6 +40,23 @@ public class CameraController : MonoBehaviour
         {
             ReadInput();
         }
+
+    }
+
+    private void HandleAim()
+    {
+        Vector3 targetOffset;
+
+        if (playerMovements.IsAiming)
+        {
+            targetOffset = aimOffset;
+        }
+        else
+        {
+            targetOffset = normalOffset;
+        }
+
+        currentOffset = Vector3.Lerp(currentOffset, targetOffset, aimSmoothness * Time.deltaTime);
 
     }
 
@@ -62,6 +88,7 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
+        HandleAim();
         HandleFollow();
         HandleRotation();
     }
@@ -70,7 +97,7 @@ public class CameraController : MonoBehaviour
     {
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
 
-        Vector3 rotatedOffset = rotation * offset;
+        Vector3 rotatedOffset = rotation * currentOffset;
 
         Vector3 pivotPosition = player.position + Vector3.up * pivotHeight;
 

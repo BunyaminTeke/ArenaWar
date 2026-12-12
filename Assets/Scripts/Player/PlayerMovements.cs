@@ -42,6 +42,7 @@ public class PlayerMovements : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     private bool isAiming;
+    public bool IsAiming => isAiming;
 
     void Awake()
     {
