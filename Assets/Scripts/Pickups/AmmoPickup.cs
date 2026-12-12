@@ -2,35 +2,26 @@ using UnityEngine;
 
 public class AmmoPickup : MonoBehaviour
 {
-
     [Header("Ammo Pickup Settings")]
     [SerializeField] private int ammoAmount = 20;
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 
     private void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player")) return;
 
-        if (other.GetComponent<PlayerWeapon>() == null) return;
+        PlayerWeapon playerWeapon = other.GetComponent<PlayerWeapon>();
+        Health playerHealth = other.GetComponent<Health>();
 
-        if (other.GetComponent<Health>().IsDead) return;
+        if (playerWeapon == null) return;
+        if (playerHealth == null) return;
+        if (playerHealth.IsDead) return;
 
-        if (other.GetComponent<PlayerWeapon>().ReserveAmmo == other.GetComponent<PlayerWeapon>().MaxReserveAmmo) return;
+        if (playerWeapon.ReserveAmmo >= playerWeapon.MaxReserveAmmo)
+            return;
 
+        if (ammoAmount <= 0) return;
 
-        other.GetComponent<PlayerWeapon>().AddAmmo(ammoAmount);
-        this.gameObject.SetActive(false);
-
+        playerWeapon.AddAmmo(ammoAmount);
+        gameObject.SetActive(false);
     }
 }
