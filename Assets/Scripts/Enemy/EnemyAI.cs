@@ -45,6 +45,23 @@ public class EnemyAI : MonoBehaviour
         if (health.IsDead)
             return;
 
+        if (playerHealth.IsDead)
+        {
+            isChasing = false;
+            isAttacking = false;
+            attackTimer = 0f;
+
+            rb.linearVelocity = new Vector3(
+                0f,
+                rb.linearVelocity.y,
+                0f
+            );
+
+            rb.angularVelocity = Vector3.zero;
+
+            return;
+        }
+
         HandleDetection();
         HandleMovement();
         HandleRotation();
@@ -53,13 +70,6 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleAttack()
     {
-        if (playerHealth.IsDead)
-        {
-            rb.linearVelocity = Vector3.zero;
-            isAttacking = false;
-            isChasing = false;
-            return;
-        }
 
         if (!isAttacking)
         {
@@ -68,7 +78,7 @@ public class EnemyAI : MonoBehaviour
         }
         else
         {
-            attackTimer += Time.deltaTime;
+            attackTimer += Time.fixedDeltaTime;
 
             if(attackTimer >= attackInterval)
             {
