@@ -158,7 +158,7 @@ public class PlayerWeapon : MonoBehaviour
             Debug.Log(hit.collider.gameObject.name + "nesnesi vuruldu!!!");
             Debug.DrawLine(fireStartPoint, hit.point, Color.red, 3f);
 
-            Health targetHealth = hit.collider.GetComponent<Health>();
+            Health targetHealth = hit.collider.GetComponentInParent<Health>();
             
             if(targetHealth != null)
             {

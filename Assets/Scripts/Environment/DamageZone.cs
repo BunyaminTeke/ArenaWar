@@ -6,7 +6,7 @@ public class DamageZone : MonoBehaviour
     [Header("Damage Settings")]
     [SerializeField] private float damagePerSecond = 15f;
 
-    private void OnTriggerStay(Collider other) // her bir dizik zamanı yani 0.02
+    private void OnTriggerStay(Collider other)
     {
         if (!other.CompareTag("Player")) return;
 
