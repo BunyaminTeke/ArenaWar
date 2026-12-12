@@ -28,6 +28,9 @@ public class PlayerWeapon : MonoBehaviour
     [Header("Ammo Settings")]
     [SerializeField] private int magazineSize = 10;
     [SerializeField] private int reserveAmmo = 50;
+    [SerializeField] private int maxReserveAmmo = 100;
+    public int ReserveAmmo => reserveAmmo;
+    public int MaxReserveAmmo => maxReserveAmmo;
     private int currentAmmo;
 
 
@@ -51,6 +54,16 @@ public class PlayerWeapon : MonoBehaviour
         HandleWeaponRotation();
         HandleReload();
         HandleFire();
+    }
+
+    public void AddAmmo(int ammoAmount)
+    {
+        if (ammoAmount <= 0) return;
+
+        reserveAmmo += ammoAmount;
+        reserveAmmo =  Mathf.Clamp(reserveAmmo, 0, maxReserveAmmo);
+
+        Debug.Log("Yedek Mermi: " + reserveAmmo);
     }
 
     private void HandleReload()

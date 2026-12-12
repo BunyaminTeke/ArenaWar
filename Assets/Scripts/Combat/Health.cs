@@ -9,7 +9,6 @@ public class Health : MonoBehaviour
     private float currentHealth;
     private bool isDead;
 
-
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public bool IsDead => isDead;
