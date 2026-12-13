@@ -43,6 +43,8 @@ public class PlayerMovements : MonoBehaviour
 
     private bool isAiming;
     public bool IsAiming => isAiming;
+    public float Stamina => stamina;
+    public float MaxStamina => maxStamina;
 
     void Awake()
     {

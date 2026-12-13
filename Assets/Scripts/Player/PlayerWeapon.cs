@@ -32,6 +32,8 @@ public class PlayerWeapon : MonoBehaviour
     public int ReserveAmmo => reserveAmmo;
     public int MaxReserveAmmo => maxReserveAmmo;
     private int currentAmmo;
+    public int CurrentAmmo => currentAmmo;
+    public bool IsReloading => isReloading;
 
 
     [Header("Reload Settings")]
@@ -42,6 +44,9 @@ public class PlayerWeapon : MonoBehaviour
 
     [Header("Damage Settings")]
     [SerializeField] private float damage = 20f;
+
+
+    
 
     void Awake()
     {

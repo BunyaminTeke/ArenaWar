@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public class Health : MonoBehaviour
 {
@@ -13,6 +14,8 @@ public class Health : MonoBehaviour
     public float MaxHealth => maxHealth;
     public bool IsDead => isDead;
 
+
+    public event Action OnDeath;
 
     void Awake()
     {
@@ -55,6 +58,7 @@ public class Health : MonoBehaviour
     private void Die()
     {
         isDead = true;
+        OnDeath?.Invoke();
 
         Debug.Log(gameObject.name + " öldü!");
 

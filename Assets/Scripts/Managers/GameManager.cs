@@ -1,5 +1,6 @@
 using UnityEngine.SceneManagement;
 using UnityEngine;
+using System;
 
 public class GameManager : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class GameManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private Health playerHealth;
     [SerializeField] private Health[] enemies;
+    public int TotalEnemyCount => enemies.Length;
     private bool isGameOver;
 
     [SerializeField] private PlayerMovements playerMovements;
@@ -21,10 +23,16 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject defeatPanel;
     [SerializeField] private GameObject crosshair;
 
+    private int remainingEnemyCount;
+    public int RemainingEnemyCount => remainingEnemyCount;
+
+    public event Action OnEnemyCountChanged;
+
     private void Awake()
     {
         victoryPanel.SetActive(false);
         defeatPanel.SetActive(false);
+        remainingEnemyCount = enemies.Length;
     }
     void Update()
     {
@@ -33,7 +41,6 @@ public class GameManager : MonoBehaviour
             HandleGameState();
         }
 
-        return;
     }
 
     public void RestartGame()
@@ -51,15 +58,7 @@ public class GameManager : MonoBehaviour
     }
     private bool AreAllEnemiesDead()
     {
-        for (int i = 0; i < enemies.Length; i++)
-        {
-            if (!enemies[i].IsDead)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return remainingEnemyCount == 0;
     }
 
     private void HandleGameState()
@@ -102,5 +101,26 @@ public class GameManager : MonoBehaviour
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+    }
+
+    private void OnEnable()
+    {
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            enemies[i].OnDeath += MinusEnemyCount;
+        }
+    }
+    private void OnDisable()
+    {
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            enemies[i].OnDeath -= MinusEnemyCount;
+        }
+    }
+
+    private void MinusEnemyCount()
+    {
+        remainingEnemyCount--;
+        OnEnemyCountChanged?.Invoke();
     }
 }
