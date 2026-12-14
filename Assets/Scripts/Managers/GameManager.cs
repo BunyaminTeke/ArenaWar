@@ -22,9 +22,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject victoryPanel;
     [SerializeField] private GameObject defeatPanel;
     [SerializeField] private GameObject crosshair;
-
+    [SerializeField] private GameObject hud;
     private int remainingEnemyCount;
     public int RemainingEnemyCount => remainingEnemyCount;
+
+    [Header("Audio Settings")]
+    [SerializeField] private AudioSource musicAudioSource;
+    [SerializeField] private AudioSource resultAudioSource;
+
+    [SerializeField] private AudioClip victoryClip;
+    [SerializeField] private AudioClip defeatClip;
+
 
     public event Action OnEnemyCountChanged;
 
@@ -65,18 +73,23 @@ public class GameManager : MonoBehaviour
     {
         if (playerHealth.IsDead)
         {
+
             LoseGame();
             return;
         }
         
         if (AreAllEnemiesDead())
+        {
+
             WinGame();
+        }
         
     }
 
     private void WinGame()
     {
-        
+        resultAudioSource.PlayOneShot(victoryClip);
+
         isGameOver = true;
         victoryPanel.SetActive(true);
         StopGameplay();
@@ -84,6 +97,9 @@ public class GameManager : MonoBehaviour
 
     private void LoseGame()
     {
+
+        resultAudioSource.PlayOneShot(defeatClip);
+
         isGameOver = true;
         defeatPanel.SetActive(true);
         StopGameplay();
@@ -91,6 +107,9 @@ public class GameManager : MonoBehaviour
 
     private void StopGameplay()
     {
+        musicAudioSource.Stop();
+
+        hud.SetActive(false);
         crosshair.SetActive(false);
         playerMovements.enabled = false;
         playerWeapon.enabled = false;

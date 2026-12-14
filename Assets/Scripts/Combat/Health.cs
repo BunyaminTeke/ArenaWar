@@ -16,6 +16,7 @@ public class Health : MonoBehaviour
 
 
     public event Action OnDeath;
+    public event Action OnDamageTaken;
 
     void Awake()
     {
@@ -37,8 +38,14 @@ public class Health : MonoBehaviour
 
         Debug.Log(gameObject.name + " Health: " + currentHealth);
 
-        if (currentHealth <= 0)
+        if (currentHealth <= 0f)
+        {
             Die();
+        }
+        else
+        {
+            OnDamageTaken?.Invoke();
+        }
     }
 
     public void Heal(float healAmount)

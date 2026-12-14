@@ -9,6 +9,7 @@ public class EnemyAI : MonoBehaviour
     [Header("Detection Settings")]
     [SerializeField] private float detectionRange = 12f;
     [SerializeField] private float loseRange = 18f;
+    [SerializeField] private LayerMask obstacleLayer;
 
 
     [Header("Movements Settings")]
@@ -31,6 +32,10 @@ public class EnemyAI : MonoBehaviour
 
     private Health playerHealth;
 
+    [Header("Audio Settings")]
+    [SerializeField] private AudioClip attackClip;
+    private AudioSource audioSource;
+
 
     void Awake()
     {
@@ -38,6 +43,7 @@ public class EnemyAI : MonoBehaviour
         health = GetComponent<Health>();
 
         playerHealth = player.GetComponent<Health>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     private void FixedUpdate()
@@ -83,10 +89,21 @@ public class EnemyAI : MonoBehaviour
             if(attackTimer >= attackInterval)
             {
                 playerHealth.TakeDamage(attackDamage);
+                audioSource.pitch = Random.Range(0.9f, 1.1f);
+                audioSource.PlayOneShot(attackClip);
                 attackTimer = 0f;
             }
 
         }
+    }
+
+    private bool CanSeePlayer()
+    {
+        Vector3 directionToPlayer = player.position - transform.position;
+
+        float distanceToPlayer = directionToPlayer.magnitude;
+
+        return !Physics.Raycast(transform.position, directionToPlayer, distanceToPlayer, obstacleLayer);
     }
 
     private void HandleDetection()
@@ -95,7 +112,7 @@ public class EnemyAI : MonoBehaviour
 
         if (isAttacking)
         {
-            if (distanceToPlayer > loseRange)
+            if (distanceToPlayer > loseRange || !CanSeePlayer())
             {
                 isAttacking = false;
                 isChasing = false;
@@ -112,7 +129,7 @@ public class EnemyAI : MonoBehaviour
         }
         else if (isChasing)
         {
-            if (distanceToPlayer > loseRange)
+            if (distanceToPlayer > loseRange || !CanSeePlayer())
             {
                 isChasing = false;
 
@@ -128,7 +145,7 @@ public class EnemyAI : MonoBehaviour
         }
         else
         {
-            if (distanceToPlayer <= detectionRange)
+            if (distanceToPlayer <= detectionRange && CanSeePlayer())
             {
                 isChasing = true;
 

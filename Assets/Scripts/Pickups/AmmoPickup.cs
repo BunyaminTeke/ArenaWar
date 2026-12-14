@@ -21,7 +21,14 @@ public class AmmoPickup : MonoBehaviour
 
         if (ammoAmount <= 0) return;
 
+        PlayerAudio playerAudio = other.GetComponent<PlayerAudio>();
+
+        if (playerAudio != null)
+        {
+            playerAudio.PlayAmmoPickupSound();
+        }
         playerWeapon.AddAmmo(ammoAmount);
+        other.GetComponent<PlayerAudio>().PlayAmmoPickupSound();
         gameObject.SetActive(false);
     }
 }

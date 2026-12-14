@@ -12,6 +12,7 @@ public class Turret : MonoBehaviour
     [Header("Detection Settings")]
     [SerializeField] private float detectionRange = 15f;
     [SerializeField] private float loseRange = 20f;
+    [SerializeField] private LayerMask obstacleLayer;
 
 
     [Header("Rotation Settings")]
@@ -32,10 +33,16 @@ public class Turret : MonoBehaviour
     private float distanceToPlayer;
     private float fireTimer;
 
+
+    [Header("Audio Settings")]
+    [SerializeField] private AudioClip fireClip;
+    private AudioSource audioSource;
+
     private void Awake()
     {
         health = GetComponent<Health>();
         playerHealth = player.GetComponent<Health>();
+        audioSource = GetComponent<AudioSource>();
     }
 
 
@@ -89,6 +96,9 @@ public class Turret : MonoBehaviour
     }
     private void Fire()
     {
+        audioSource.pitch = Random.Range(0.95f, 1.05f);
+        audioSource.PlayOneShot(fireClip);
+
         if (Physics.Raycast(
             firePoint.position,
             firePoint.forward,
@@ -143,7 +153,7 @@ public class Turret : MonoBehaviour
 
         if (isTracking)
         {
-            if (distanceToPlayer > loseRange)
+            if (distanceToPlayer > loseRange || !CanSeePlayer())
             {
                 isTracking = false;
                 Debug.Log("Takip Bırakıldı");
@@ -151,11 +161,23 @@ public class Turret : MonoBehaviour
         }
         else
         {
-            if(distanceToPlayer <= detectionRange)
+            if (distanceToPlayer <= detectionRange && CanSeePlayer())
             {
                 isTracking = true;
                 Debug.Log("Takip Ediliyor");
             }
         }
+    }
+    private bool CanSeePlayer()
+    {
+        Vector3 directionToPlayer = player.position - turretHead.position;
+        float distance = directionToPlayer.magnitude;
+
+        return !Physics.Raycast(
+            turretHead.position,
+            directionToPlayer.normalized,
+            distance,
+            obstacleLayer
+        );
     }
 }

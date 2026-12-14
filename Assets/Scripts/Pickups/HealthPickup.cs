@@ -21,8 +21,15 @@ public class HealthPickup : MonoBehaviour
         if (playerHealth.CurrentHealth >= playerHealth.MaxHealth)
             return;
 
-        playerHealth.Heal(healAmount);
+        PlayerAudio playerAudio = other.GetComponent<PlayerAudio>();
 
+        if (playerAudio != null)
+        {
+            playerAudio.PlayHealthPickupSound();
+        }
+
+        playerHealth.Heal(healAmount);
+        other.GetComponent<PlayerAudio>().PlayHealthPickupSound();
         gameObject.SetActive(false);
     }
 }

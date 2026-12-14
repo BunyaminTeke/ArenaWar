@@ -1,7 +1,6 @@
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine;
-using System;
 
 public class HUDController : MonoBehaviour
 {
@@ -42,7 +41,7 @@ public class HUDController : MonoBehaviour
 
     private void UpdateEnemyUI()
     {
-        enemyCountText.text = $"{gameManager.RemainingEnemyCount} / {gameManager.TotalEnemyCount}";
+        enemyCountText.text = $"ENEMIES REMAINING: {gameManager.RemainingEnemyCount} / {gameManager.TotalEnemyCount}";
     }
 
     private void UpdateWeaponUI()

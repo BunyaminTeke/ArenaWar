@@ -45,8 +45,16 @@ public class PlayerWeapon : MonoBehaviour
     [Header("Damage Settings")]
     [SerializeField] private float damage = 20f;
 
+    [Header("Audio Settings")]
+    [SerializeField] private AudioClip fireClip;
+    [SerializeField] private AudioClip reloadClip;
 
-    
+    [SerializeField] private AudioSource fireAudioSource;
+    [SerializeField] private AudioSource reloadAudioSource;
+
+    [Header("Visual Effects")]
+    [SerializeField] private ParticleSystem muzzleFlash;
+
 
     void Awake()
     {
@@ -68,7 +76,6 @@ public class PlayerWeapon : MonoBehaviour
         reserveAmmo += ammoAmount;
         reserveAmmo =  Mathf.Clamp(reserveAmmo, 0, maxReserveAmmo);
 
-        Debug.Log("Yedek Mermi: " + reserveAmmo);
     }
 
     private void HandleReload()
@@ -101,6 +108,9 @@ public class PlayerWeapon : MonoBehaviour
         isReloading = true;
         reloadTimer = 0f;
 
+        reloadAudioSource.pitch = reloadClip.length / reloadDuration;
+        reloadAudioSource.PlayOneShot(reloadClip);
+
         Debug.Log("Reload başladı.");
     }
 
@@ -115,9 +125,6 @@ public class PlayerWeapon : MonoBehaviour
         reloadTimer = 0f;
         isReloading = false;
 
-        Debug.Log("Reload tamamlandı.");
-        Debug.Log("Şarjör: " + currentAmmo +
-                  " | Yedek: " + reserveAmmo);
     }
 
 
@@ -130,7 +137,8 @@ public class PlayerWeapon : MonoBehaviour
             if(fireTimer <= 0 && currentAmmo > 0)
             {
                 currentAmmo --;
-                Debug.Log("Kalan Mermi: " + currentAmmo);
+                fireAudioSource.pitch = Random.Range(0.95f, 1.05f);
+                fireAudioSource.PlayOneShot(fireClip);
                 Fire();
                 fireTimer = 1f / fireRate;
             }
@@ -153,6 +161,7 @@ public class PlayerWeapon : MonoBehaviour
 
     private void Fire()
     {
+        muzzleFlash.Play();
         Vector3 fireStartPoint = firePoint.position;
         Vector3 fireDirection = aimPoint - fireStartPoint;
 
@@ -160,7 +169,6 @@ public class PlayerWeapon : MonoBehaviour
 
         if (Physics.Raycast(fireStartPoint, fireDirection, out RaycastHit hit, fireRange, hitLayer))
         {
-            Debug.Log(hit.collider.gameObject.name + "nesnesi vuruldu!!!");
             Debug.DrawLine(fireStartPoint, hit.point, Color.red, 3f);
 
             Health targetHealth = hit.collider.GetComponentInParent<Health>();
@@ -175,7 +183,6 @@ public class PlayerWeapon : MonoBehaviour
         {
             Debug.DrawRay(fireStartPoint, fireDirection * fireRange, Color.red, 3f);
         }
-
     }
 
     private void HandleAim()
